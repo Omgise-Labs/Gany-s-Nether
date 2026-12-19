@@ -10,7 +10,7 @@ Adds blocks and functionalities related to the Nether, such as melting blocks in
 GTNH port (`mc1.7` branch)
 --------------------------
 
-This fork (`Omgise/Gany-s-Nether`, branch `mc1.7`) is the 1.7.10 GTNH build. Port version **1.9.11**
+This fork (`Omgise/Gany-s-Nether`, branch `mc1.7`) is the 1.7.10 GTNH build. Port version **1.9.12**
 (upstream was 1.8.3); version is fixed in `gradle.properties`, it is not derived from git tags.
 
 ### Build environment
@@ -47,10 +47,11 @@ Now:
   our soil list directly instead of the soil block's `canSustainPlant`, because Netherlicious'
   SoulSoil returns false from `canSustainPlant` and would otherwise make the crops drop as items:
   - **spectre wheat** — any nether biome (`Hell`, Et Futurum / Netherlicious Crimson Forest,
-    Warped Forest, Soul Sand Valley, ...), wherever the soil matches. Soil: nylium, Netherlicious'
-    soul farmland, BoP overgrown netherrack, soul sand, soul soil, and plain netherrack; basalt /
-    blackstone are **not** soil; tilled netherrack still works for player farming. Generated
-    mature (stage 7), so it can be harvested right away;
+    Warped Forest, Soul Sand Valley, ...), wherever the soil matches. Generation soil: nylium,
+    BoP overgrown netherrack, soul sand, soul soil, and plain netherrack; basalt / blackstone are
+    **not** soil; **soul farmland is not a generation soil** (Netherlicious does not generate it
+    naturally) — it is only accepted for player planting. Tilled netherrack still works for player
+    farming. Generated mature (stage 7), so it can be harvested right away;
   - **quarz berry bush, hell bush, wither shrub** — vanilla netherrack only, and only in the
     `Hell` biome (`BiomeGenBase.hell`; modded nether biomes such as Crimson Forest / Basalt
     Deltas / Soul Sand Valley are excluded);
@@ -66,7 +67,8 @@ Now:
   netherrack, alongside vanilla netherrack. Seeds are planted on tilled netherrack, and **ghost
   seeds (spectre wheat) can also be sown on Netherlicious' soul farmland** — that is the only
   widening; other seeds stay tilled-only and other spectre-wheat soils (nylium, soul sand, soul
-  soil, overgrown netherrack, plain netherrack) do not accept seeds. `TilledNetherrack` keeps its
+  soil, overgrown netherrack, plain netherrack) do not accept seeds. Soul farmland is player-made
+  (hoe soul soil / soul sand with Netherlicious), never a generation soil. `TilledNetherrack` keeps its
   own lava-based wet/dry behaviour.
 - Fertilising is unchanged from upstream: **bone meal is intentionally inert** on these crops and
   `LivingSoul` advances them by one stage per use.
@@ -104,15 +106,15 @@ A null-safety pass over the tile-entity blocks (`ExtendedSpawner`, `MagmaticCent
 
 ### Verification
 
-- `gradlew build` → `build/libs/ganysnether-1.9.11.jar` (`-dev` / `-sources` alongside).
+- `gradlew build` → `build/libs/ganysnether-1.9.12.jar` (`-dev` / `-sources` alongside).
 - Dedicated dev server (`gradlew runServer`, EULA goes to `run/server/eula.txt`): reaches
-  `Done!`, loads `ganysnether 1.9.11` with NEI/CodeChickenCore, no mod errors.
+  `Done!`, loads `ganysnether 1.9.12` with NEI/CodeChickenCore, no mod errors.
 - Rules self-test (temporary classes, removed before commit), running `NetherWorldGen` over
   prepared nether chunks with the chunk biome array forced to `Hell` or `Plains`:
   - Hell + netherrack: bushes generate, **0 spectre wheat**;
   - Hell + netherrack + lava: **blazing cactoids** and bushes generate, **0 spectre wheat**;
   - Plains + netherrack: **0 bushes, 0 cactoid, 0 wheat**;
-  - Hell + nylium / soul farmland / overgrown netherrack: **spectre wheat** generates;
+  - Hell + nylium / overgrown netherrack: **spectre wheat** generates;
 - Spectre wheat biome test (separate run, synthetic Crimson Forest / Basalt Deltas / Soul Sand
   Valley biomes): crimson forest + nylium **2 wheat**, basalt deltas + basalt **0** (basalt is
   not soil), soul valley + soul sand **2**, Hell + netherrack **2**, Plains + stone **0**;
@@ -125,6 +127,9 @@ A null-safety pass over the tile-entity blocks (`ExtendedSpawner`, `MagmaticCent
 - Ghost seeds planting test (separate run): planted on a synthetic `soulfarmland` block and on
   tilled netherrack, rejected on soul sand and plain netherrack; quarz berry seeds are rejected on
   soul farmland.
+- Soul farmland generation test (separate run): 24 soul-farmland chunks generated **0 wheat**
+  (control: 24 soul-sand chunks generated 5), while ghost seeds still plant on soul farmland and
+  the plant survives `updateTick`.
 - Reed on soul sand test (separate run): soul sand counts as reed soil, `canPlaceBlockAt`
   returns true with lava next to the root and false without it; 24 soul-sand chunks produced
   5 reeds, all with `canBlockStay`.

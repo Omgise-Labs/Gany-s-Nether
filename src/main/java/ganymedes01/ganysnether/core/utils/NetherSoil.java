@@ -64,9 +64,12 @@ public final class NetherSoil {
 	}
 
 	/**
-	 * Generation soil of the spectre wheat: Netherlicious' Abyssal Oat soils (nylium, soul
-	 * farmland, overgrown netherrack) plus soul sand and soul soil. Plain netherrack is accepted
-	 * by the world generator separately. Basalt / blackstone are deliberately not included.
+	 * Generation soil of the spectre wheat: Netherlicious' Abyssal Oat soils (nylium, overgrown
+	 * netherrack) plus soul sand and soul soil. Plain netherrack is accepted by the world
+	 * generator separately. Basalt / blackstone are deliberately not included.
+	 *
+	 * <p>Soul farmland is NOT a generation soil (Netherlicious does not generate it naturally);
+	 * it is only accepted for player planting / survival via {@link #isSpectreWheatSoil(Block)}.
 	 */
 	public static boolean isOatSoil(Block block) {
 		if (block == null)
@@ -74,15 +77,16 @@ public final class NetherSoil {
 		if (block == Blocks.soul_sand || isNylium(block))
 			return true;
 
-		return contains(block, "soulsoil") || contains(block, "soul_soil") || contains(block, "soulfarmland") || contains(block, "soul_farmland") || contains(block, "overgrownnetherrack") || contains(block, "overgrown_netherrack");
+		return contains(block, "soulsoil") || contains(block, "soul_soil") || contains(block, "overgrownnetherrack") || contains(block, "overgrown_netherrack");
 	}
 
 	/**
-	 * Soil the spectre wheat can survive on: the Abyssal Oat soils plus vanilla netherrack (Hell
-	 * biome generation) and Gany's tilled netherrack, which is what the player uses for farming.
+	 * Soil the spectre wheat can survive on: the generation soils plus vanilla netherrack and
+	 * Gany's tilled netherrack, plus Netherlicious' soul farmland (player-planted only; it is not
+	 * part of the world generation soil list).
 	 */
 	public static boolean isSpectreWheatSoil(Block block) {
-		return block == ModBlocks.tilledNetherrack || block == Blocks.netherrack || isOatSoil(block);
+		return block == ModBlocks.tilledNetherrack || block == Blocks.netherrack || isOatSoil(block) || isSoulFarmland(block);
 	}
 
 	private static boolean containsNylium(String value) {
