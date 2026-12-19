@@ -10,7 +10,7 @@ Adds blocks and functionalities related to the Nether, such as melting blocks in
 GTNH port (`mc1.7` branch)
 --------------------------
 
-This fork (`Omgise/Gany-s-Nether`, branch `mc1.7`) is the 1.7.10 GTNH build. Port version **1.9.9**
+This fork (`Omgise/Gany-s-Nether`, branch `mc1.7`) is the 1.7.10 GTNH build. Port version **1.9.10**
 (upstream was 1.8.3); version is fixed in `gradle.properties`, it is not derived from git tags.
 
 ### Build environment
@@ -43,7 +43,9 @@ Now:
   Netherlicious' `CrimsonNylium`, `WarpedNylium`, `FoxfireNylium` and `BubblingNylium`.
 - World generation never replaces the ground any more; each plant stays on the block below it.
 - Soil per plant (used by world generation and by the plant's own `canPlaceBlockOn` /
-  `canBlockStay`, so nothing pops off after a neighbour update):
+  `canBlockStay`, so nothing pops off after a neighbour update). `NetherCrop#canBlockStay` checks
+  our soil list directly instead of the soil block's `canSustainPlant`, because Netherlicious'
+  SoulSoil returns false from `canSustainPlant` and would otherwise make the crops drop as items:
   - **spectre wheat** — any nether biome (`Hell`, Et Futurum / Netherlicious Crimson Forest,
     Warped Forest, Soul Sand Valley, ...), wherever the soil matches. Soil: nylium, Netherlicious'
     soul farmland, BoP overgrown netherrack, soul sand, soul soil, and plain netherrack; basalt /
@@ -100,9 +102,9 @@ A null-safety pass over the tile-entity blocks (`ExtendedSpawner`, `MagmaticCent
 
 ### Verification
 
-- `gradlew build` → `build/libs/ganysnether-1.9.9.jar` (`-dev` / `-sources` alongside).
+- `gradlew build` → `build/libs/ganysnether-1.9.10.jar` (`-dev` / `-sources` alongside).
 - Dedicated dev server (`gradlew runServer`, EULA goes to `run/server/eula.txt`): reaches
-  `Done!`, loads `ganysnether 1.9.9` with NEI/CodeChickenCore, no mod errors.
+  `Done!`, loads `ganysnether 1.9.10` with NEI/CodeChickenCore, no mod errors.
 - Rules self-test (temporary classes, removed before commit), running `NetherWorldGen` over
   prepared nether chunks with the chunk biome array forced to `Hell` or `Plains`:
   - Hell + netherrack: bushes generate, **0 spectre wheat**;
@@ -115,6 +117,9 @@ A null-safety pass over the tile-entity blocks (`ExtendedSpawner`, `MagmaticCent
   0 `canBlockStay` failures.
 - Spectre wheat maturity test (separate run): all 5 generated plants had stage 7 and their drops
   contained the spectre wheat item, not just seeds.
+- Crop stay test (separate run, synthetic `soulsoil` block whose `canSustainPlant` always returns
+  false, like Netherlicious' SoulSoil): `canBlockStay` true, `updateTick` keeps the plant,
+  24 chunks generated 4 wheat and all 4 survived (0 dropped).
 - Reed on soul sand test (separate run): soul sand counts as reed soil, `canPlaceBlockAt`
   returns true with lava next to the root and false without it; 24 soul-sand chunks produced
   5 reeds, all with `canBlockStay`.

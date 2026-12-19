@@ -8,7 +8,9 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockCrops;
 import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
+import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
+import net.minecraftforge.common.EnumPlantType;
 
 /**
  * Gany's Nether
@@ -22,6 +24,21 @@ public abstract class NetherCrop extends BlockCrops implements IConfigurable {
 	@Override
 	protected boolean canPlaceBlockOn(Block block) {
 		return NetherSoil.isPlantableSoil(block);
+	}
+
+	/**
+	 * Use our own soil list instead of asking the soil block's canSustainPlant: Netherlicious'
+	 * SoulSoil returns false from canSustainPlant unconditionally, which made the spectre wheat
+	 * (and any other crop on such a block) pop off and drop as items on the next update.
+	 */
+	@Override
+	public boolean canBlockStay(World world, int x, int y, int z) {
+		return canPlaceBlockOn(world.getBlock(x, y - 1, z));
+	}
+
+	@Override
+	public EnumPlantType getPlantType(IBlockAccess world, int x, int y, int z) {
+		return EnumPlantType.Nether;
 	}
 
 	@Override
