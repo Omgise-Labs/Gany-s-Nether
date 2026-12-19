@@ -27,13 +27,21 @@ public abstract class NetherSeeds extends ItemSeeds implements IConfigurable {
 		setCreativeTab(GanysNether.shouldGenerateCrops ? GanysNether.netherTab : null);
 	}
 
+	/**
+	 * Soil the seeds may be planted on by a player. Subclasses can widen this (e.g. spectre wheat
+	 * also accepts Netherlicious' soul farmland).
+	 */
+	protected boolean canPlantOn(Block soil) {
+		return soil == ModBlocks.tilledNetherrack;
+	}
+
 	@Override
 	public boolean onItemUse(ItemStack stack, EntityPlayer player, World world, int x, int y, int z, int side, float hitX, float hitY, float hitZ) {
 		if (side != 1)
 			return false;
 		else if (player.canPlayerEdit(x, y, z, side, stack) && player.canPlayerEdit(x, y + 1, z, side, stack)) {
 			Block soil = world.getBlock(x, y, z);
-			if (soil == ModBlocks.tilledNetherrack)
+			if (canPlantOn(soil))
 				if (soil.canSustainPlant(world, x, y, z, ForgeDirection.UP, this) && world.isAirBlock(x, y + 1, z)) {
 					world.setBlock(x, y + 1, z, blockType);
 					stack.stackSize--;

@@ -5,8 +5,10 @@ import cpw.mods.fml.relauncher.SideOnly;
 import ganymedes01.ganysnether.GanysNether;
 import ganymedes01.ganysnether.ModBlocks;
 import ganymedes01.ganysnether.ModItems;
+import ganymedes01.ganysnether.core.utils.NetherSoil;
 import ganymedes01.ganysnether.core.utils.Utils;
 import ganymedes01.ganysnether.lib.Strings;
+import net.minecraft.block.Block;
 import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.util.IIcon;
 
@@ -29,6 +31,11 @@ public class GhostSeeds extends NetherSeeds {
 	public void registerIcons(IIconRegister reg) {
 		if (!GanysNether.enableDynamicTextures)
 			itemIcon = reg.registerIcon(Utils.getItemTexture(Strings.Items.GHOST_SEEDS_NAME));
+	}
+
+	@Override
+	protected boolean canPlantOn(Block soil) {
+		return soil == ModBlocks.tilledNetherrack || NetherSoil.isSoulFarmland(soil);
 	}
 
 	@Override

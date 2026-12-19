@@ -10,7 +10,7 @@ Adds blocks and functionalities related to the Nether, such as melting blocks in
 GTNH port (`mc1.7` branch)
 --------------------------
 
-This fork (`Omgise/Gany-s-Nether`, branch `mc1.7`) is the 1.7.10 GTNH build. Port version **1.9.10**
+This fork (`Omgise/Gany-s-Nether`, branch `mc1.7`) is the 1.7.10 GTNH build. Port version **1.9.11**
 (upstream was 1.8.3); version is fixed in `gradle.properties`, it is not derived from git tags.
 
 ### Build environment
@@ -62,10 +62,12 @@ Now:
     (and keeps standing) next to lava or Netherlicious' **SpectralDew** (matched by name, no
     compile dependency). The soil list and the dew alternative follow Netherlicious; the
     generation density stays Gany's (one placement check per chunk).
-- Player farming is unchanged except that the hoe now also tills **nylium** (Et Futurum /
-  Netherlicious) into tilled netherrack, alongside vanilla netherrack. Seeds still have to be
-  planted on tilled netherrack, and `TilledNetherrack` keeps its own lava-based wet/dry
-  behaviour. Only world-generated plants live on natural soil.
+- Player farming: the hoe now also tills **nylium** (Et Futurum / Netherlicious) into tilled
+  netherrack, alongside vanilla netherrack. Seeds are planted on tilled netherrack, and **ghost
+  seeds (spectre wheat) can also be sown on Netherlicious' soul farmland** — that is the only
+  widening; other seeds stay tilled-only and other spectre-wheat soils (nylium, soul sand, soul
+  soil, overgrown netherrack, plain netherrack) do not accept seeds. `TilledNetherrack` keeps its
+  own lava-based wet/dry behaviour.
 - Fertilising is unchanged from upstream: **bone meal is intentionally inert** on these crops and
   `LivingSoul` advances them by one stage per use.
 
@@ -102,9 +104,9 @@ A null-safety pass over the tile-entity blocks (`ExtendedSpawner`, `MagmaticCent
 
 ### Verification
 
-- `gradlew build` → `build/libs/ganysnether-1.9.10.jar` (`-dev` / `-sources` alongside).
+- `gradlew build` → `build/libs/ganysnether-1.9.11.jar` (`-dev` / `-sources` alongside).
 - Dedicated dev server (`gradlew runServer`, EULA goes to `run/server/eula.txt`): reaches
-  `Done!`, loads `ganysnether 1.9.10` with NEI/CodeChickenCore, no mod errors.
+  `Done!`, loads `ganysnether 1.9.11` with NEI/CodeChickenCore, no mod errors.
 - Rules self-test (temporary classes, removed before commit), running `NetherWorldGen` over
   prepared nether chunks with the chunk biome array forced to `Hell` or `Plains`:
   - Hell + netherrack: bushes generate, **0 spectre wheat**;
@@ -120,6 +122,9 @@ A null-safety pass over the tile-entity blocks (`ExtendedSpawner`, `MagmaticCent
 - Crop stay test (separate run, synthetic `soulsoil` block whose `canSustainPlant` always returns
   false, like Netherlicious' SoulSoil): `canBlockStay` true, `updateTick` keeps the plant,
   24 chunks generated 4 wheat and all 4 survived (0 dropped).
+- Ghost seeds planting test (separate run): planted on a synthetic `soulfarmland` block and on
+  tilled netherrack, rejected on soul sand and plain netherrack; quarz berry seeds are rejected on
+  soul farmland.
 - Reed on soul sand test (separate run): soul sand counts as reed soil, `canPlaceBlockAt`
   returns true with lava next to the root and false without it; 24 soul-sand chunks produced
   5 reeds, all with `canBlockStay`.

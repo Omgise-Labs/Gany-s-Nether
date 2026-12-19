@@ -108,6 +108,13 @@ public final class NetherSoil {
 	}
 
 	/**
+	 * Netherlicious' soul farmland (name matched, no compile dependency).
+	 */
+	public static boolean isSoulFarmland(Block block) {
+		return block != null && (contains(block, "soulfarmland") || contains(block, "soul_farmland"));
+	}
+
+	/**
 	 * Netherlicious' SpectralDew: the glowing reed accepts it next to its root as an alternative
 	 * to lava (matches Infernal Reed's canPlaceBlockAt). Matched by name, no compile dependency.
 	 */
